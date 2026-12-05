@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A retro 90s style digital birthday gift">
+  <title>Retro Birthday Gift</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="home">
+  <main class="gameboy">
+    <div class="top-bar"><span>POWER</span><span>DOT MATRIX WITH STEREO SOUND</span></div>
+    <div class="screen-bezel">
+      <div class="bezel-top"><span class="line"></span><span>DOT MATRIX WITH STEREO SOUND</span><span class="line"></span></div>
+      <div class="screen">
+        <div class="title-screen">
+          <div style="font-size:8px;margin-bottom:14px;">Sang Hyang Ismaya </div>
+          <h1 id="title">Happy Birthday!</h1>
+          <p class="press">Press Start Button</p>
+        </div>
+        <ul class="menu" id="menu">
+          <li><a href="message.html" class="active">Message</a></li>
+          <li><a href="gallery.html">Gallery</a></li>
+          <li><a href="music.html">Music</a></li>
+          <li><a href="tetris.html">Tetris</a></li>
+        </ul>
+      </div>
+      <div class="led-row"><span><i class="led"></i>BATTERY</span><span></span></div>
+    </div>
+    <div class="brand">DEYOW ^_^ <small>COLOR</small></div>
+
+    <div class="controls">
+      <div class="dpad">
+        <div class="mid"></div>
+        <button class="up" data-key="up" aria-label="Atas">↑</button>
+        <button class="down" data-key="down" aria-label="Bawah">↓</button>
+        <button class="left" data-key="left" aria-label="Kiri">←</button>
+        <button class="right" data-key="right" aria-label="Kanan">→</button>
+      </div>
+      <div class="ab">
+        <button class="b" data-key="b">B</button>
+        <button class="a" data-key="a">A</button>
+        <span class="lb">B</span><span class="la">A</span>
+      </div>
+    </div>
+    <div class="sel-start">
+      <button data-key="select"><span class="pill"></span>SELECT</button>
+      <a href="message.html" id="start"><span class="pill"></span>START</a>
+    </div>
+    <div class="speaker"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/common.js"></script>
+  <script>
+    document.getElementById('title').textContent = GIFT.title;
+    var items = Array.prototype.slice.call(document.querySelectorAll('#menu a'));
+    var idx = 0;
+    function setActive(i) {
+      idx = (i + items.length) % items.length;
+      items.forEach(function (a, n) { a.classList.toggle('active', n === idx); });
+    }
+    GB.up = function () { setActive(idx - 1); };
+    GB.down = function () { setActive(idx + 1); };
+    GB.left = GB.up;
+    GB.right = GB.down;
+    GB.select = GB.down;
+    GB.a = GB.start = function () { location.href = items[idx].getAttribute('href'); };
+  </script>
+</body>
+</html>

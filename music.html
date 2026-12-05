@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A retro 90s style digital birthday gift">
+  <title>Retro Birthday Gift</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-nobgm>
+  <main class="gameboy">
+    <div class="top-bar"><span>POWER</span><span>MUSIC</span></div>
+    <div class="screen-bezel">
+      <div class="bezel-top"><span class="line"></span><span>DOT MATRIX WITH STEREO SOUND</span><span class="line"></span></div>
+      <div class="screen">
+        <h1>Music Player</h1>
+        <div class="cover">
+          <img id="coverImg" alt="Cover" style="display:none;width:100%;height:100%;object-fit:cover;">
+          <canvas id="cover" width="32" height="32"></canvas>
+        </div>
+        <div class="track-title" id="tTitle">-</div>
+        <div class="track-artist" id="tArtist">-</div>
+        <div class="progress">
+          <span id="cur">0:00</span>
+          <input type="range" id="seek" min="0" max="100" value="0">
+          <span id="dur">0:00</span>
+        </div>
+        <div class="player-ctrl">
+          <button id="prev">⏮</button>
+          <button id="play">▶</button>
+          <button id="next">⏭</button>
+        </div>
+        <div class="vol"><span>🔊</span><input type="range" id="vol" min="0" max="1" step="0.05" value="0.8"></div>
+        <h2>PLAYLIST:</h2>
+        <ul class="playlist" id="list"></ul>
+        <p class="note-small" id="note"></p>
+        <div class="nav-row">
+          <a class="btn" href="tetris.html">SELANJUTNYA</a>
+          <a class="btn ghost" href="index.html">KEMBALI</a>
+        </div>
+      </div>
+      <div class="led-row"><span><i class="led"></i>BATTERY</span><span></span></div>
+    </div>
+    <div class="brand">DEYOW ^_^ <small>COLOR</small></div>
+    <div class="controls">
+      <div class="dpad"><div class="mid"></div>
+        <button class="up" data-key="up">↑</button><button class="down" data-key="down">↓</button>
+        <button class="left" data-key="left">←</button><button class="right" data-key="right">→</button>
+      </div>
+      <div class="ab"><button class="b" data-key="b">B</button><button class="a" data-key="a">A</button>
+        <span class="lb">B</span><span class="la">A</span></div>
+    </div>
+    <div class="sel-start">
+      <button data-key="select"><span class="pill"></span>SELECT</button>
+      <a href="tetris.html"><span class="pill"></span>START</a>
+    </div>
+    <div class="speaker"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </main>
+
+  <audio id="audio" preload="metadata"></audio>
+  <script src="js/config.js"></script>
+  <script src="js/common.js"></script>
+  <script>
+    var list = GIFT.playlist, i = 0;
+    var audio = document.getElementById('audio'),
+        ul = document.getElementById('list'),
+        playBtn = document.getElementById('play'),
+        seek = document.getElementById('seek'),
+        note = document.getElementById('note');
+
+    function fmt(s) { s = Math.floor(s || 0); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+
+    function drawCover(n) {
+      var c = document.getElementById('cover'), x = c.getContext('2d');
+      var pal = ['#0f380f', '#306230', '#8bac0f', '#9bbc0f'];
+      var seed = (n + 3) * 9301;
+      for (var yy = 0; yy < 32; yy++) for (var xx = 0; xx < 16; xx++) {
+        seed = (seed * 49297 + 233280) % 233280;
+        var col = pal[Math.floor(seed / 233280 * 4)];
+        x.fillStyle = col;
+        x.fillRect(xx, yy, 1, 1);
+        x.fillRect(31 - xx, yy, 1, 1);
+      }
+    }
+
+    function build() {
+      ul.innerHTML = '';
+      list.forEach(function (t, n) {
+        var li = document.createElement('li');
+        li.innerHTML = '<span>' + (n + 1) + '. ' + t.title + '</span><span>' + t.duration + '</span>';
+        li.addEventListener('click', function () { load(n, true); });
+        ul.appendChild(li);
+      });
+    }
+
+    function load(n, autoplay) {
+      i = (n + list.length) % list.length;
+      var t = list[i];
+      audio.src = t.file;
+      document.getElementById('tTitle').textContent = t.title;
+      document.getElementById('tArtist').textContent = t.artist;
+      Array.prototype.forEach.call(ul.children, function (li, k) { li.classList.toggle('active', k === i); });
+      drawCover(i);
+      var ci = document.getElementById('coverImg'), cc = document.getElementById('cover');
+      ci.style.display = 'none'; cc.style.display = 'block';
+      if (t.cover) {
+        ci.onload = function () { ci.style.display = 'block'; cc.style.display = 'none'; };
+        ci.onerror = function () { ci.style.display = 'none'; cc.style.display = 'block'; };
+        ci.src = t.cover;
+      }
+      note.textContent = '';
+      if (autoplay) audio.play().catch(function () {});
+    }
+
+    function toggle() { if (audio.paused) audio.play().catch(function () {}); else audio.pause(); }
+
+    audio.addEventListener('play', function () { playBtn.textContent = '⏸'; });
+    audio.addEventListener('pause', function () { playBtn.textContent = '▶'; });
+    audio.addEventListener('ended', function () { load(i + 1, true); });
+    audio.addEventListener('loadedmetadata', function () { document.getElementById('dur').textContent = fmt(audio.duration); });
+    audio.addEventListener('timeupdate', function () {
+      document.getElementById('cur').textContent = fmt(audio.currentTime);
+      if (audio.duration) seek.value = audio.currentTime / audio.duration * 100;
+    });
+    audio.addEventListener('error', function () {
+      note.textContent = 'File ' + list[i].file + ' belum ada. Taruh file mp3 di folder music/.';
+    });
+    seek.addEventListener('input', function () { if (audio.duration) audio.currentTime = seek.value / 100 * audio.duration; });
+    document.getElementById('vol').addEventListener('input', function (e) { audio.volume = e.target.value; });
+    playBtn.addEventListener('click', toggle);
+    document.getElementById('prev').addEventListener('click', function () { load(i - 1, !audio.paused); });
+    document.getElementById('next').addEventListener('click', function () { load(i + 1, !audio.paused); });
+
+    GB.a = toggle;
+    GB.left = function () { load(i - 1, !audio.paused); };
+    GB.right = function () { load(i + 1, !audio.paused); };
+    GB.up = function () { audio.volume = Math.min(1, audio.volume + 0.1); document.getElementById('vol').value = audio.volume; };
+    GB.down = function () { audio.volume = Math.max(0, audio.volume - 0.1); document.getElementById('vol').value = audio.volume; };
+    GB.start = function () { location.href = 'tetris.html'; };
+
+    audio.volume = 0.8;
+    build(); load(0, false);
+  </script>
+</body>
+</html>

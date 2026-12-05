@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A retro 90s style digital birthday gift">
+  <title>Retro Birthday Gift</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="gameboy">
+    <div class="top-bar"><span>POWER</span><span>GALLERY</span></div>
+    <div class="screen-bezel">
+      <div class="bezel-top"><span class="line"></span><span>DOT MATRIX WITH STEREO SOUND</span><span class="line"></span></div>
+      <div class="screen">
+        <h1>Gallery</h1>
+        <div class="photobox">
+          <h2>DEYOW PHOTOBOX</h2>
+          <p class="status" id="status">Photobox siap digunakan</p>
+          <div class="gallery-list" id="list"></div>
+          <button class="btn" id="replay" style="display:none;width:100%;margin-top:8px;">CETAK ULANG</button>
+        </div>
+        <div class="nav-row">
+          <a class="btn" href="music.html">SELANJUTNYA</a>
+          <a class="btn ghost" href="index.html">KEMBALI</a>
+        </div>
+      </div>
+      <div class="led-row"><span><i class="led"></i>BATTERY</span><span></span></div>
+    </div>
+    <div class="brand">DEYOW ^_^ <small>COLOR</small></div>
+    <div class="controls">
+      <div class="dpad"><div class="mid"></div>
+        <button class="up" data-key="up">↑</button><button class="down" data-key="down">↓</button>
+        <button class="left" data-key="left">←</button><button class="right" data-key="right">→</button>
+      </div>
+      <div class="ab"><button class="b" data-key="b">B</button><button class="a" data-key="a">A</button>
+        <span class="lb">B</span><span class="la">A</span></div>
+    </div>
+    <div class="sel-start">
+      <button data-key="select"><span class="pill"></span>SELECT</button>
+      <a href="music.html"><span class="pill"></span>START</a>
+    </div>
+    <div class="speaker"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </main>
+
+  <!-- Viewer popup untuk foto / video -->
+  <div class="modal viewer" id="viewer" hidden>
+    <button class="viewer-close" id="viewerClose" aria-label="Tutup">×</button>
+    <div class="viewer-box">
+      <div class="viewer-title" id="viewerTitle"></div>
+      <div class="viewer-media" id="viewerMedia"></div>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/common.js"></script>
+  <script>
+    var items = GIFT.gallery || [];
+    var list = document.getElementById('list'),
+        statusEl = document.getElementById('status'),
+        replay = document.getElementById('replay'),
+        viewer = document.getElementById('viewer'),
+        vTitle = document.getElementById('viewerTitle'),
+        vMedia = document.getElementById('viewerMedia'),
+        timers = [];
+
+    function pad(n) { return String(n).padStart(2, '0'); }
+    function today() {
+      var d = new Date();
+      return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + String(d.getFullYear()).slice(2);
+    }
+
+    function makeCard(it, n) {
+      var card = document.createElement('div');
+      card.className = 'polaroid hide';
+
+      var media = document.createElement('div');
+      media.className = 'p-media';
+
+      if (it.type === 'video') {
+        if (it.poster) {
+          var pi = document.createElement('img');
+          pi.src = it.poster; pi.alt = it.caption || 'Video';
+          pi.onerror = function () { pi.remove(); };
+          media.appendChild(pi);
+        }
+        var play = document.createElement('div');
+        play.className = 'play-over';
+        play.innerHTML = '<span class="play-btn">▶</span><small>Klik untuk memutar video</small>';
+        media.appendChild(play);
+      } else {
+        var img = document.createElement('img');
+        img.loading = 'lazy';
+        img.src = it.src;
+        img.alt = it.caption || ('Foto ' + (n + 1));
+        img.onerror = function () {
+          img.remove();
+          media.classList.add('missing');
+          media.insertAdjacentHTML('beforeend', '<div class="miss-note">Taruh file<br>' + it.src + '</div>');
+        };
+        media.appendChild(img);
+      }
+
+      if (it.caption) {
+        var cap = document.createElement('div');
+        cap.className = 'p-cap';
+        cap.textContent = it.caption;
+        media.appendChild(cap);
+      }
+
+      var foot = document.createElement('div');
+      foot.className = 'p-foot';
+      foot.innerHTML = '<i></i><span class="date">' + (it.date || today()) + '</span><i></i>';
+
+      card.appendChild(media);
+      card.appendChild(foot);
+      card.addEventListener('click', function () { openViewer(it); });
+      return card;
+    }
+
+    function openViewer(it) {
+      vTitle.textContent = it.caption || (it.type === 'video' ? 'Video' : 'Foto');
+      vMedia.innerHTML = '';
+      var el;
+      if (it.type === 'video') {
+        el = document.createElement('video');
+        el.src = it.src; el.controls = true; el.autoplay = true; el.playsInline = true;
+        if (it.poster) el.poster = it.poster;
+        if (window.GB_BGM) window.GB_BGM.pause();
+      } else {
+        el = document.createElement('img');
+        el.src = it.src; el.alt = it.caption || '';
+      }
+      el.onerror = function () { vMedia.innerHTML = '<div class="miss-note" style="padding:30px">File tidak ditemukan:<br>' + it.src + '</div>'; };
+      vMedia.appendChild(el);
+      viewer.hidden = false;
+    }
+
+    function closeViewer() {
+      viewer.hidden = true;
+      var v = vMedia.querySelector('video');
+      if (v) v.pause();
+      vMedia.innerHTML = '';
+      if (window.GB_BGM && sessionStorage.getItem('bgmOff') !== '1') window.GB_BGM.play().catch(function () {});
+    }
+    document.getElementById('viewerClose').addEventListener('click', closeViewer);
+    viewer.addEventListener('click', function (e) { if (e.target === viewer) closeViewer(); });
+
+    // animasi "mencetak" satu per satu
+    function printAll() {
+      timers.forEach(clearTimeout); timers = [];
+      list.innerHTML = '';
+      replay.style.display = 'none';
+      if (!items.length) {
+        statusEl.textContent = 'Belum ada foto. Isi daftar gallery di js/config.js';
+        return;
+      }
+      var cards = items.map(makeCard);
+      cards.forEach(function (c) { list.appendChild(c); });
+      cards.forEach(function (c, i) {
+        timers.push(setTimeout(function () {
+          statusEl.textContent = 'Mencetak foto ' + (i + 1) + ' dari ' + cards.length + '... (' + Math.round((i + 1) / cards.length * 100) + '%)';
+          c.classList.remove('hide');
+          c.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }, 2000 + i * 3000));
+      });
+      timers.push(setTimeout(function () {
+        statusEl.textContent = 'Semua foto sudah tercetak!';
+        replay.style.display = 'block';
+        list.scrollTop = 0;
+      }, 2000 + cards.length * 3000));
+    }
+
+    replay.addEventListener('click', printAll);
+    GB.a = printAll;
+    GB.up = function () { list.scrollBy({ top: -120, behavior: 'smooth' }); };
+    GB.down = function () { list.scrollBy({ top: 120, behavior: 'smooth' }); };
+    GB.b = function () { if (!viewer.hidden) closeViewer(); else location.href = 'index.html'; };
+    GB.start = function () { if (!viewer.hidden) closeViewer(); else location.href = 'music.html'; };
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !viewer.hidden) closeViewer(); });
+
+    printAll();
+  </script>
+</body>
+</html>

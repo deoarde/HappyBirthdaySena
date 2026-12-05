@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A retro 90s style digital birthday gift">
+  <title>Retro Birthday Gift</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="gameboy">
+    <div class="top-bar"><span>POWER</span><span>MESSAGE</span></div>
+    <div class="screen-bezel">
+      <div class="bezel-top"><span class="line"></span><span>DOT MATRIX WITH STEREO SOUND</span><span class="line"></span></div>
+      <div class="screen">
+        <h1>Message</h1>
+        <div id="msg-text">Loading message...</div>
+        <div class="nav-row">
+          <button class="btn ghost" id="skip">SKIP</button>
+        </div>
+        <div class="nav-row">
+          <a class="btn" href="gallery.html" id="next">SELANJUTNYA</a>
+          <a class="btn ghost" href="index.html">KEMBALI</a>
+        </div>
+      </div>
+      <div class="led-row"><span><i class="led"></i>BATTERY</span><span></span></div>
+    </div>
+    <div class="brand">DEYOW ^_^ <small>COLOR</small></div>
+    <div class="controls">
+      <div class="dpad"><div class="mid"></div>
+        <button class="up" data-key="up">↑</button><button class="down" data-key="down">↓</button>
+        <button class="left" data-key="left">←</button><button class="right" data-key="right">→</button>
+      </div>
+      <div class="ab"><button class="b" data-key="b">B</button><button class="a" data-key="a">A</button>
+        <span class="lb">B</span><span class="la">A</span></div>
+    </div>
+    <div class="sel-start">
+      <button data-key="select"><span class="pill"></span>SELECT</button>
+      <a href="gallery.html"><span class="pill"></span>START</a>
+    </div>
+    <div class="speaker"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/common.js"></script>
+  <script>
+    var full = GIFT.message, pos = 0, box = document.getElementById('msg-text'), timer;
+    function render() {
+      box.textContent = full.slice(0, pos);
+      if (pos < full.length) {
+        var c = document.createElement('span'); c.className = 'cursor'; box.appendChild(c);
+      }
+      box.scrollTop = box.scrollHeight;
+    }
+    function tick() {
+      pos++; render();
+      if (pos >= full.length) return;
+      timer = setTimeout(tick, 45);
+    }
+    function skip() { clearTimeout(timer); pos = full.length; render(); }
+    box.textContent = '';
+    tick();
+    document.getElementById('skip').addEventListener('click', skip);
+    GB.a = function () {
+      if (pos < full.length) skip(); else location.href = 'gallery.html';
+    };
+    GB.start = function () { location.href = 'gallery.html'; };
+    GB.right = GB.start;
+  </script>
+</body>
+</html>
